@@ -11,13 +11,14 @@ interface BazarDorCategory {
     icon: string;
 }
 
-const Header = async () => {
-
-
-
-
+async function getCategories(): Promise<BazarDorCategory[]> {
+    'use cache';
     const res = await fetch('https://api.api-store.workers.dev/api/bazardor/categories');
-    const categories: BazarDorCategory[] = await res.json()
+    return res.json();
+}
+
+const Header = async () => {
+    const categories = await getCategories();
 
 
 
