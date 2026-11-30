@@ -54,9 +54,9 @@ const SingleProductContent = async ({ params }: { params: Promise<{ singleProduc
 
     const avgPrice = markets.length
         ? Math.round(
-              markets.reduce((acc, m) => acc + (Number(m.min) + Number(m.max)) / 2, 0) /
-                  markets.length
-          )
+            markets.reduce((acc, m) => acc + (Number(m.min) + Number(m.max)) / 2, 0) /
+            markets.length
+        )
         : todayPrice;
 
     return (
@@ -120,13 +120,12 @@ const SingleProductContent = async ({ params }: { params: Promise<{ singleProduc
                     </p>
                     <p className="text-xs text-gray-500">টাকা / {unitLabel}</p>
                     <p
-                        className={`text-xs font-semibold mt-1 ${
-                            isUp
-                                ? 'text-red-600'
-                                : isDown
+                        className={`text-xs font-semibold mt-1 ${isUp
+                            ? 'text-red-600'
+                            : isDown
                                 ? 'text-emerald-600'
                                 : 'text-gray-500'
-                        }`}
+                            }`}
                     >
                         {isUp ? '▲' : isDown ? '▼' : '—'}{' '}
                         {toBanglaNumber(Math.abs(changePct).toFixed(1))}%
@@ -179,17 +178,17 @@ const SingleProductContent = async ({ params }: { params: Promise<{ singleProduc
                 </h2>
 
                 <div className="overflow-x-auto rounded-xl border border-gray-200/80">
-                    <table className="table w-full">
+                    <table className="table border-collapse w-full">
                         <thead>
                             <tr className="bg-gray-50/80 text-gray-500 text-xs sm:text-sm border-b border-gray-200/80">
-                                <th className="font-medium py-3.5 px-4 text-left">বাজার</th>
-                                <th className="font-medium py-3.5 px-4 text-left">বিভাগ</th>
-                                <th className="font-medium py-3.5 px-4 text-right">সর্বনিম্ন</th>
-                                <th className="font-medium py-3.5 px-4 text-right">সর্বাধিক</th>
-                                <th className="font-medium py-3.5 px-4 text-right">গড়</th>
+                                <th className="font-bold py-3.5 px-4 text-left">বাজার</th>
+                                <th className="font-bold py-3.5 px-4 text-left">বিভাগ</th>
+                                <th className="font-bold py-3.5 px-4 text-right">সর্বনিম্ন</th>
+                                <th className="font-bold py-3.5 px-4 text-right">সর্বাধিক</th>
+                                <th className="font-bold py-3.5 px-4 text-right">গড়</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-200/70 text-xs sm:text-sm">
+                        <tbody className="text-xs sm:text-sm">
                             {markets.map((item, idx) => {
                                 const mMin = Number(item.min ?? 0);
                                 const mMax = Number(item.max ?? 0);
@@ -198,18 +197,18 @@ const SingleProductContent = async ({ params }: { params: Promise<{ singleProduc
                                 return (
                                     <tr
                                         key={`${item.market}-${idx}`}
-                                        className="odd:bg-[#f4f7f5]/70 even:bg-white hover:bg-gray-50 transition-colors border-none"
+                                        className="even:bg-[#F0F5F0] odd:bg-white border-b-2 border-gray-800 last:border-b-0 hover:bg-gray-50 transition-colors"
                                     >
-                                        <td className="py-3.5 px-4 font-medium text-gray-800">
+                                        <td className="py-3.5 px-4 font-semibold text-gray-800">
                                             {item.market}
                                         </td>
-                                        <td className="py-3.5 px-4 text-gray-500">
+                                        <td className="py-3.5 px-4 text-gray-500 font-semibold">
                                             {item.division}
                                         </td>
-                                        <td className="py-3.5 px-4 text-right text-gray-600">
+                                        <td className="py-3.5 px-4 text-right text-gray-600 font-semibold">
                                             {toBanglaNumber(mMin)} টাকা
                                         </td>
-                                        <td className="py-3.5 px-4 text-right text-gray-600">
+                                        <td className="py-3.5 px-4 text-right text-gray-600 font-semibold">
                                             {toBanglaNumber(mMax)} টাকা
                                         </td>
                                         <td className="py-3.5 px-4 text-right font-semibold text-gray-900">

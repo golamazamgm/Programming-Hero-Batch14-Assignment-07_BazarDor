@@ -1,7 +1,7 @@
 
 import Image from 'next/image';
-import React, { Suspense } from 'react';
-import Catagories from './Catagories';
+import { Suspense } from 'react';
+import Catagories from './CatagoriesInHeader';
 import Marquee from './Marquee';
 import DateInHeader from './DateInHeader';
 import Link from 'next/link';
@@ -37,20 +37,20 @@ const Header = async () => {
                         </label> */}
 
                         <Link href="/">
-                        <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
 
-                            <div className="bg-[#05893E] p-3 rounded-2xl  md:flex">
-                                <Image src={'/logo-icon.png'} alt="Logo"
-                                    width={40}
-                                    height={40}
-                                    className="h-5 w-5"
-                                /></div>
+                                <div className="bg-[#05893E] p-3 rounded-2xl  md:flex">
+                                    <Image src={'/logo-icon.png'} alt="Logo"
+                                        width={40}
+                                        height={40}
+                                        className="h-5 w-5"
+                                    /></div>
 
-                            <div>
-                                <h1 className=" text-2xl font-bold">বাজার দর</h1>
-                                <DateInHeader />
+                                <div>
+                                    <h1 className=" text-2xl font-bold">বাজার দর</h1>
+                                    <DateInHeader />
+                                </div>
                             </div>
-                        </div> 
                         </Link>
                     </div>
                     <div className="navbar-center hidden lg:flex">
@@ -59,8 +59,12 @@ const Header = async () => {
                         </ul>
                     </div>
                     <div className="navbar-end flex gap-1">
-                        <button className="btn btn-warning rounded-2xl">Sign-in</button>
-                        <button className="btn btn-success rounded-2xl">Sign-up</button>
+                        <Link href="/sign-in">
+                            <button className="btn btn-warning rounded-2xl">Sign-in</button>
+                        </Link>
+                        <Link href="/sign-up">
+                            <button className="btn btn-success rounded-2xl">Sign-up</button>
+                        </Link>
                     </div>
                 </div>
 
@@ -80,7 +84,7 @@ const Header = async () => {
                 </div> */}
             </div>
 
-            <Suspense fallback ={<h1 className="text-center text-gray-500">Loading Categories...</h1>}>
+            <Suspense fallback={<h1 className="text-center text-gray-500">Loading Categories...</h1>}>
                 <Catagories categories={categories} />
             </Suspense>
 
