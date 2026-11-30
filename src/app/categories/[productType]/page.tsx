@@ -1,33 +1,41 @@
 import { Product } from '@/type';
-import React from 'react';
+import React, { Suspense } from 'react';
 import CategoryProductList from '@/components/CategoryProductList';
 
-const categoryIcons: Record<string, string> = {
-    চাল: '🍚',
-    ডাল: '🫘',
-    তেল: '🫙',
-    সবজি: '🥬',
-    মাছ: '🐟',
-    মাংস: '🍗',
-    'ডিম-দুধ': '🥛',
-    মসলা: '🌶️',
-};
+interface BazarDorCategory {
+    id: string;
+    slug: string;
+    nameBn: string;
+    icon: string;
+}
 
 const toBanglaNumber = (num: number | string) =>
     num.toString().replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 
-const getProductType = async (productType: string) => {
+const getProductType = async (productType: string): Promise<Product[]> => {
     'use cache';
     const res = await fetch(`https://api.api-store.workers.dev/api/bazardor/products?category=${productType}`);
     return res.json();
 };
 
-const ProductOneCategoryPage = async ({ params }: { params: Promise<{ productType: string }> }) => {
+const getCategoryInfo = async (productType: string): Promise<BazarDorCategory | null> => {
+    'use cache';
+    const res = await fetch(`https://api.api-store.workers.dev/api/bazardor/categories/${productType}`);
+    if (!res.ok) return null;
+    return res.json();
+};
+
+const CategoryContent = async ({ params }: { params: Promise<{ productType: string }> }) => {
     const { productType } = await params;
     const decodedCategory = decodeURIComponent(productType);
 
-    const products: Product[] = await getProductType(productType);
-    const categoryIcon = categoryIcons[decodedCategory] || '🛒';
+    const [products, categoryInfo] = await Promise.all([
+        getProductType(productType),
+        getCategoryInfo(productType),
+    ]);
+
+    const categoryName = categoryInfo?.nameBn || decodedCategory;
+    const categoryIcon = categoryInfo?.icon || '🛒';
 
     return (
         <div className="max-w-7xl mx-auto px-4 py-4">
@@ -38,7 +46,7 @@ const ProductOneCategoryPage = async ({ params }: { params: Promise<{ productTyp
                 </div>
                 <div>
                     <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                        {decodedCategory}
+                        {categoryName}
                     </h1>
                     <p className="text-sm text-gray-500 mt-1">
                         {toBanglaNumber(products.length)}টি পণ্যের আজকের দাম ও পরিবর্তন
@@ -49,6 +57,14 @@ const ProductOneCategoryPage = async ({ params }: { params: Promise<{ productTyp
             {/* Interactive Sort & Product Grid */}
             <CategoryProductList products={products} />
         </div>
+    );
+};
+
+const ProductOneCategoryPage = ({ params }: { params: Promise<{ productType: string }> }) => {
+    return (
+        <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-12 text-center text-gray-500">Loading...</div>}>
+            <CategoryContent params={params} />
+        </Suspense>
     );
 };
 

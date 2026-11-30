@@ -132,7 +132,7 @@ const SingleProductpage = async (params: { params: Promise<{ singleProduct: stri
                     </div>
                     <div>
                         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                            {product.name}
+                            {product.nameBn}
                         </h1>
                         <p className="text-xs sm:text-sm text-gray-500 mt-1">
                             {unit} · {categoryName}
