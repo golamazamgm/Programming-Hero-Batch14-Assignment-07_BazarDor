@@ -1,40 +1,14 @@
+import { Product } from '@/type';
 import Link from 'next/link';
-import React from 'react';
+import React, { Suspense } from 'react';
 
-interface MarketPrice {
-    id?: string | number;
-    market?: string;
-    marketName?: string;
-    name?: string;
-    division?: string;
-    min?: number;
-    minPrice?: number;
-    max?: number;
-    maxPrice?: number;
-    avg?: number;
-    avgPrice?: number;
-}
-
-const categorySlugMap: Record<string, string> = {
-    চাল: 'chal',
-    ডাল: 'dal',
-    তেল: 'tel',
-    সবজি: 'sobji',
-    মাছ: 'mach',
-    মাংস: 'mangsho',
-    'ডিম-দুধ': 'dim-dudh',
-    মসলা: 'moshla',
-};
-
-const categoryIcons: Record<string, string> = {
-    চাল: '🍚',
-    ডাল: '🫘',
-    তেল: '🫙',
-    সবজি: '🥬',
-    মাছ: '🐟',
-    মাংস: '🍗',
-    'ডিম-দুধ': '🥛',
-    মসলা: '🌶️',
+const unitLabelMap: Record<string, string> = {
+    kg: 'কেজি',
+    liter: 'লিটার',
+    litre: 'লিটার',
+    dozen: 'ডজন',
+    piece: 'পিস',
+    hali: 'হালি',
 };
 
 const toBanglaNumber = (num: number | string) =>
@@ -43,65 +17,47 @@ const toBanglaNumber = (num: number | string) =>
 const formatPrice = (value: number) =>
     Number.isInteger(value) ? value.toString() : value.toFixed(2);
 
-const getSingleProduct = async (productId: string) => {
+const getSingleProduct = async (productId: string): Promise<Product> => {
     'use cache';
     const res = await fetch(`https://api.api-store.workers.dev/api/bazardor/products/${productId}`);
     return res.json();
 };
 
-const SingleProductpage = async (params: { params: Promise<{ singleProduct: string }> }) => {
-    const { singleProduct } = await params.params;
+const SingleProductContent = async ({ params }: { params: Promise<{ singleProduct: string }> }) => {
+    const { singleProduct } = await params;
     const product = await getSingleProduct(singleProduct);
 
-    const categoryName: string = product.category || '';
-    const categorySlug =
-        product.categorySlug ||
-        categorySlugMap[categoryName] ||
-        encodeURIComponent(categoryName);
-    const categoryIcon = product.icon || categoryIcons[categoryName] || '🍚';
+    const categoryName = product.categoryNameBn || product.category || '';
+    const categorySlug = product.category || encodeURIComponent(categoryName);
+    const categoryIcon = product.image || product.categoryIcon || '🛒';
 
-    const unit: string = product.unit || 'প্রতি কেজি';
-    const unitLabel = unit.replace(/^প্রতি\s*/, '');
-    const todayPrice = Number(product.price ?? 0);
-    const change = Number(product.change ?? 0);
-    const isUp = change > 0;
-    const isDown = change < 0;
+    const unitLabel = unitLabelMap[product.unit?.toLowerCase()] || product.unit || 'কেজি';
+    const unit = `প্রতি ${unitLabel}`;
+    const todayPrice = Number(product.today ?? 0);
+    const yesterdayPrice = Number(product.yesterday ?? todayPrice);
+    const changeDir = product.change?.dir ?? 'flat';
+    const changePct = Number(product.change?.pct ?? 0);
+    const isUp = changeDir === 'up';
+    const isDown = changeDir === 'down';
 
-    const priceDiff =
-        product.priceDiff !== undefined
-            ? Math.abs(Number(product.priceDiff))
-            : product.yesterdayPrice !== undefined
-            ? Math.abs(todayPrice - Number(product.yesterdayPrice))
-            : change !== 0
-            ? Math.round(Math.abs(todayPrice - todayPrice / (1 + change / 100)))
-            : 0;
+    const priceDiff = Math.abs(todayPrice - yesterdayPrice);
 
-    const markets: MarketPrice[] = product.markets || product.marketPrices || [];
+    const markets = product.markets || [];
 
-    const minPrice =
-        product.minPrice ??
-        (markets.length
-            ? Math.min(...markets.map((m) => Number(m.minPrice ?? m.min ?? todayPrice)))
-            : todayPrice);
+    const minPrice = markets.length
+        ? Math.min(...markets.map((m) => Number(m.min)))
+        : todayPrice;
 
-    const maxPrice =
-        product.maxPrice ??
-        (markets.length
-            ? Math.max(...markets.map((m) => Number(m.maxPrice ?? m.max ?? todayPrice)))
-            : todayPrice);
+    const maxPrice = markets.length
+        ? Math.max(...markets.map((m) => Number(m.max)))
+        : todayPrice;
 
-    const avgPrice =
-        product.avgPrice ??
-        (markets.length
-            ? Math.round(
-                  markets.reduce((acc, m) => {
-                      const mMin = Number(m.minPrice ?? m.min ?? 0);
-                      const mMax = Number(m.maxPrice ?? m.max ?? 0);
-                      const mAvg = Number(m.avgPrice ?? m.avg ?? (mMin + mMax) / 2);
-                      return acc + mAvg;
-                  }, 0) / markets.length
-              )
-            : todayPrice);
+    const avgPrice = markets.length
+        ? Math.round(
+              markets.reduce((acc, m) => acc + (Number(m.min) + Number(m.max)) / 2, 0) /
+                  markets.length
+          )
+        : todayPrice;
 
     return (
         <div className="max-w-7xl mx-auto px-4 py-4">
@@ -121,7 +77,7 @@ const SingleProductpage = async (params: { params: Promise<{ singleProduct: stri
                     {categoryName}
                 </Link>
                 <span className="text-gray-400">›</span>
-                <span className="text-gray-700 font-medium">{product.name}</span>
+                <span className="text-gray-700 font-medium">{product.nameBn}</span>
             </nav>
 
             {/* Product Hero Card */}
@@ -173,7 +129,7 @@ const SingleProductpage = async (params: { params: Promise<{ singleProduct: stri
                         }`}
                     >
                         {isUp ? '▲' : isDown ? '▼' : '—'}{' '}
-                        {toBanglaNumber(Math.abs(change).toFixed(1))}%
+                        {toBanglaNumber(Math.abs(changePct).toFixed(1))}%
                     </p>
                 </div>
             </div>
@@ -235,19 +191,17 @@ const SingleProductpage = async (params: { params: Promise<{ singleProduct: stri
                         </thead>
                         <tbody className="divide-y divide-gray-200/70 text-xs sm:text-sm">
                             {markets.map((item, idx) => {
-                                const mMin = Number(item.minPrice ?? item.min ?? 0);
-                                const mMax = Number(item.maxPrice ?? item.max ?? 0);
-                                const mAvg = Number(
-                                    item.avgPrice ?? item.avg ?? (mMin + mMax) / 2
-                                );
+                                const mMin = Number(item.min ?? 0);
+                                const mMax = Number(item.max ?? 0);
+                                const mAvg = (mMin + mMax) / 2;
 
                                 return (
                                     <tr
-                                        key={item.id ?? idx}
+                                        key={`${item.market}-${idx}`}
                                         className="odd:bg-[#f4f7f5]/70 even:bg-white hover:bg-gray-50 transition-colors border-none"
                                     >
                                         <td className="py-3.5 px-4 font-medium text-gray-800">
-                                            {item.market || item.marketName || item.name}
+                                            {item.market}
                                         </td>
                                         <td className="py-3.5 px-4 text-gray-500">
                                             {item.division}
@@ -269,6 +223,14 @@ const SingleProductpage = async (params: { params: Promise<{ singleProduct: stri
                 </div>
             </div>
         </div>
+    );
+};
+
+const SingleProductpage = ({ params }: { params: Promise<{ singleProduct: string }> }) => {
+    return (
+        <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-12 text-center text-gray-500">Loading...</div>}>
+            <SingleProductContent params={params} />
+        </Suspense>
     );
 };
 
