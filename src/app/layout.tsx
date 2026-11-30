@@ -25,9 +25,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Header></Header>
 
-        {children}
+        <div className="bg-[#F0F5F0]">
+          {children}
+        </div>
 
-        </body>
+
+
+      </body>
     </html>
   );
 }

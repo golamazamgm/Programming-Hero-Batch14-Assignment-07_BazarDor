@@ -11,12 +11,12 @@ async function getProducts(): Promise<Product[]> {
 export default async function Home() {
   const all_Products = await getProducts();
 
-  const priceUp: Product[] = all_Products.filter((item) => item.change.dir === 'up').slice(0, 6);
-  const priceDown: Product[] = all_Products.filter((item) => item.change.dir === 'down').slice(0, 6);
+  const priceUp: Product[] = all_Products.filter((item) => item.change.dir === 'up').sort((a, b) => b.change.pct - a.change.pct).slice(0, 6);
+  const priceDown: Product[] = all_Products.filter((item) => item.change.dir === 'down').sort((a, b) => a.change.pct - b.change.pct).slice(0, 6);
 
 
   return (
-    <div className="bg-[#F0F5F0]">
+    <div >
       <Hero />
 
 

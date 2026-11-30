@@ -4,6 +4,7 @@ import React, { Suspense } from 'react';
 import Catagories from './Catagories';
 import Marquee from './Marquee';
 import DateInHeader from './DateInHeader';
+import Link from 'next/link';
 interface BazarDorCategory {
     id: string;
     slug: string;
@@ -35,6 +36,7 @@ const Header = async () => {
                             <svg aria-label="Menu" xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h8m-8 6h16" /></svg>
                         </label> */}
 
+                        <Link href="/">
                         <div className="flex items-center gap-2">
 
                             <div className="bg-[#05893E] p-3 rounded-2xl  md:flex">
@@ -48,7 +50,8 @@ const Header = async () => {
                                 <h1 className=" text-2xl font-bold">বাজার দর</h1>
                                 <DateInHeader />
                             </div>
-                        </div>
+                        </div> 
+                        </Link>
                     </div>
                     <div className="navbar-center hidden lg:flex">
                         <ul className="menu menu-horizontal px-1">
