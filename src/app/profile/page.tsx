@@ -1,7 +1,10 @@
 'use client';
 
 import { authClient } from '@/lib/auth-client';
-import React, { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 
 const banglaMonths = [
     'জানুয়ারি',
@@ -21,7 +24,8 @@ const banglaMonths = [
 const toBanglaNumber = (num: number | string) =>
     num.toString().replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 
-const formatBanglaDate = (dateInput: string | Date) => {
+const formatBanglaDate = (dateInput?: string | Date | null) => {
+    if (!dateInput) return '—';
     const date = new Date(dateInput);
     if (Number.isNaN(date.getTime())) return String(dateInput);
     const day = toBanglaNumber(date.getDate());
@@ -31,32 +35,91 @@ const formatBanglaDate = (dateInput: string | Date) => {
 };
 
 const Profilepage = () => {
-    // Replace with your auth session user data (e.g., authClient.useSession())
-    const [user, setUser] = useState({
-        name: 'Golam Azam',
-        email: 'ajom@gmail.com',
-        image: '',
-        createdAt: '2026-11-29',
-    });
+    const router = useRouter();
+    const { data: session, isPending, refetch } = authClient.useSession();
+    const user = session?.user;
 
     const [isEditing, setIsEditing] = useState(false);
-    const [nameInput, setNameInput] = useState(user.name);
+    const [nameInput, setNameInput] = useState('');
+    const [isUpdating, setIsUpdating] = useState(false);
+
+    useEffect(() => {
+        if (!isPending && !user) {
+            router.replace('/sign-in');
+        }
+    }, [isPending, user, router]);
 
     const handleStartEdit = () => {
-        setNameInput(user.name);
+        setNameInput(user?.name || '');
         setIsEditing(true);
     };
 
-    const handleUpdate = (e: React.FormEvent) => {
+    const handleUpdate = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!nameInput.trim()) return;
-        setUser((prev) => ({ ...prev, name: nameInput.trim() }));
-        setIsEditing(false);
+        const trimmedName = nameInput.trim();
+        if (!trimmedName) {
+            toast.error('অনুগ্রহ করে নাম লিখুন।');
+            return;
+        }
+
+        setIsUpdating(true);
+        try {
+            const { error } = await authClient.updateUser({
+                name: trimmedName,
+            });
+            if (error) {
+                toast.error(`আপডেট ব্যর্থ হয়েছে: ${error.message || 'আবার চেষ্টা করুন।'}`);
+                return;
+            }
+            await refetch();
+            toast.success('প্রোফাইলের তথ্য আপডেট হয়েছে।');
+            setIsEditing(false);
+            router.refresh();
+        } catch {
+            toast.error('তথ্য আপডেট করার সময় একটি সমস্যা হয়েছে।');
+        } finally {
+            setIsUpdating(false);
+        }
     };
 
-
     const handleSignOut = async () => {
-        const { data, error } = await authClient.signOut();
+        try {
+            const { error } = await authClient.signOut();
+            if (error) {
+                console.error('Sign-Out Error:', error);
+                toast.error('সাইন আউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+                return;
+            }
+            toast.success('সাইন আউট সফল হয়েছে।');
+            router.push('/');
+            router.refresh();
+        } catch {
+            toast.error('সাইন আউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+        }
+    };
+
+    if (isPending) {
+        return (
+            <div className="max-w-4xl mx-auto px-4 py-14 text-center text-sm text-gray-500">
+                প্রোফাইল লোড হচ্ছে...
+            </div>
+        );
+    }
+
+    if (!user) {
+        return (
+            <div className="max-w-md mx-auto px-4 py-14 text-center">
+                <p className="text-sm text-gray-600 mb-4">
+                    প্রোফাইল দেখতে অনুগ্রহ করে সাইন ইন করুন।
+                </p>
+                <Link
+                    href="/sign-in"
+                    className="inline-block bg-[#0c8a3e] hover:bg-[#097233] text-white text-sm font-semibold px-5 py-2.5 rounded-xl"
+                >
+                    সাইন ইন করুন
+                </Link>
+            </div>
+        );
     }
 
     return (
@@ -79,7 +142,7 @@ const Profilepage = () => {
                         {user.image ? (
                             <img
                                 src={user.image}
-                                alt={user.name}
+                                alt={user.name || 'User'}
                                 className="w-full h-full object-cover"
                             />
                         ) : (
@@ -112,7 +175,7 @@ const Profilepage = () => {
                 {/* Sign Out Button */}
                 <button
                     type="button"
-                    onClick={() => {handleSignOut()}}
+                    onClick={handleSignOut}
                     className="btn btn-outline h-10 min-h-0 px-4 rounded-xl border-red-300 bg-white text-red-600 hover:bg-red-50 hover:border-red-400 font-medium text-xs sm:text-sm flex items-center gap-2 self-start sm:self-auto shadow-none"
                 >
                     <svg
@@ -199,12 +262,23 @@ const Profilepage = () => {
                             />
                         </div>
 
-                        <button
-                            type="submit"
-                            className="btn w-full h-11 min-h-0 rounded-xl bg-[#0c8a3e] hover:bg-[#097233] border-none text-white font-semibold text-sm shadow-none"
-                        >
-                            আপডেট
-                        </button>
+                        <div className="flex gap-3">
+                            <button
+                                type="button"
+                                onClick={() => setIsEditing(false)}
+                                disabled={isUpdating}
+                                className="btn flex-1 h-11 min-h-0 rounded-xl bg-gray-100 hover:bg-gray-200 border-none text-gray-700 font-semibold text-sm shadow-none"
+                            >
+                                বাতিল
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isUpdating}
+                                className="btn flex-1 h-11 min-h-0 rounded-xl bg-[#0c8a3e] hover:bg-[#097233] border-none text-white font-semibold text-sm shadow-none disabled:opacity-60"
+                            >
+                                {isUpdating ? 'আপডেট হচ্ছে...' : 'আপডেট'}
+                            </button>
+                        </div>
                     </form>
                 )}
             </div>

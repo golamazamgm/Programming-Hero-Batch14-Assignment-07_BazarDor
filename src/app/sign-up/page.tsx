@@ -3,6 +3,8 @@ import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
+import toast from 'react-hot-toast';
+
 
 interface SignUpFormValues {
     name?: string;
@@ -21,7 +23,7 @@ const SignUpPage = () => {
         const userData: SignUpFormValues = Object.fromEntries(formData.entries());
 
         if (userData.password !== userData.confirmPassword) {
-            alert("পাসওয়ার্ড এবং নিশ্চিত পাসওয়ার্ড মেলেনি।");
+            toast.error("পাসওয়ার্ড এবং নিশ্চিত পাসওয়ার্ড মেলেনি।");
             return;
         }
 
@@ -35,17 +37,17 @@ const SignUpPage = () => {
 
             if (error) {
                 console.log("Sign-up error:", error);
-                alert(`সাইন আপ ব্যর্থ হয়েছে: ${error.message || "আবার চেষ্টা করুন।"}`);
+                toast.error(`সাইন আপ ব্যর্থ হয়েছে: ${error.message || "আবার চেষ্টা করুন।"}`);
                 return;
             }
 
             if (data) {
-                alert("সাইন আপ সফল হয়েছে!");
+                toast.success("সাইন আপ সফল হয়েছে!");
                 router.push("/");
                 router.refresh();
             }
         } catch {
-            alert("সাইন আপ করার সময় একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+            toast.error("সাইন আপ করার সময় একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।");
         } finally {
             setIsSubmitting(false);
         }

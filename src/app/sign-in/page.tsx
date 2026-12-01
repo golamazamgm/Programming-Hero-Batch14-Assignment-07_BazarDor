@@ -1,44 +1,43 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-// import { router } from 'better-auth/api';
 import { useRouter } from 'next/navigation';
-
-interface SignInFormValues {
-    email: string;
-    password: string;
-}
+import toast from 'react-hot-toast';
 
 const SignInPage = () => {
-
     const router = useRouter();
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSignIn = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    const handleSignIn = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        const formData = new FormData(event.target);
-        const userData: SignInFormValues = Object.fromEntries(formData.entries());
-        console.log('Sign-In Data:', userData);
+        const formData = new FormData(event.currentTarget);
+        const email = formData.get('email') as string;
+        const password = formData.get('password') as string;
 
-        const { data, error } = await authClient.signIn.email({
-            email: userData.email,
-            password: userData.password,
-        });
+        setIsSubmitting(true);
+        try {
+            const { data, error } = await authClient.signIn.email({
+                email,
+                password,
+            });
 
-        if (error) {
-            console.error('Sign-In Error:', error);
-            alert('Sign-In failed. Please check your credentials.');
-
+            if (error) {
+                console.error('Sign-In Error:', error);
+                toast.error(`সাইন ইন ব্যর্থ হয়েছে: ${error.message || 'ইমেইল বা পাসওয়ার্ড যাচাই করুন।'}`);
+                return;
+            }
+            if (data) {
+                toast.success('সাইন ইন সফল হয়েছে!');
+                router.push('/');
+                router.refresh();
+            }
+        } catch {
+            toast.error('সাইন ইন করার সময় একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।');
+        } finally {
+            setIsSubmitting(false);
         }
-        if (data) {
-            console.log('Sign-In Successful:', data);
-            alert('Sign-In successful!');
-
-            router.push("/");
-            router.refresh();
-        }
-
-    }
+    };
 
 
     return (
@@ -88,9 +87,10 @@ const SignInPage = () => {
                     {/* Submit Button */}
                     <button
                         type="submit"
-                        className="btn w-full h-11 min-h-0 rounded-xl bg-[#0c8a3e] hover:bg-[#097233] border-none text-white font-semibold text-sm shadow-none mt-2"
+                        disabled={isSubmitting}
+                        className="btn w-full h-11 min-h-0 rounded-xl bg-[#0c8a3e] hover:bg-[#097233] border-none text-white font-semibold text-sm shadow-none mt-2 disabled:opacity-60"
                     >
-                        সাইন ইন
+                        {isSubmitting ? 'সাইন ইন হচ্ছে...' : 'সাইন ইন'}
                     </button>
                 </form>
 

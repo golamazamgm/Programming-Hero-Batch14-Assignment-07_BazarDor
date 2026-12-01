@@ -3,6 +3,7 @@ import { authClient } from '@/lib/auth-client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 
 const UserInfo = () => {
     const router = useRouter();
@@ -31,11 +32,17 @@ const UserInfo = () => {
 
     const handleSignOut = async () => {
         try {
-            await authClient.signOut();
+            const { error } = await authClient.signOut();
+            if (error) {
+                toast.error('সাইন আউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
+                return;
+            }
+            toast.success('সাইন আউট সফল হয়েছে।');
             setOpen(false);
             router.refresh();
         } catch (error) {
             console.error('Error signing out:', error);
+            toast.error('সাইন আউট ব্যর্থ হয়েছে। আবার চেষ্টা করুন।');
         }
     };
 
