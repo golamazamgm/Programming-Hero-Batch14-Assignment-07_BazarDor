@@ -224,11 +224,11 @@ const SignUpPage = () => {
                 </div>
 
                 {/* Sign-In Redirect */}
-                <p className="text-center text-xs sm:text-sm text-gray-600 mt-5">
+                <p className="text-center font-bold text-xs sm:text-sm text-gray-600 mt-5">
                     অ্যাকাউন্ট আছে?{' '}
                     <Link
                         href="/sign-in"
-                        className="text-[#0c8a3e] font-medium hover:underline"
+                        className="text-[#0c8a3e] font-semibold hover:underline"
                     >
                         সাইন ইন করুন
                     </Link>
