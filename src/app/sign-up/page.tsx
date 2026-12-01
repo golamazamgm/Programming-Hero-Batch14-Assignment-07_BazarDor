@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
+import PasswordInput from '@/components/PasswordInput';
 
 
 interface SignUpFormValues {
@@ -141,13 +142,9 @@ const SignUpPage = () => {
                         <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
                             পাসওয়ার্ড
                         </label>
-                        <input
-                            type="password"
+                        <PasswordInput
                             name="password"
                             placeholder="কমপক্ষে ৮ অক্ষর"
-                            minLength={8}
-                            required
-                            className="input input-bordered w-full h-11 rounded-xl bg-white border-gray-200 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#0c8a3e]"
                         />
                     </div>
 
@@ -156,13 +153,9 @@ const SignUpPage = () => {
                         <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
                             পাসওয়ার্ড নিশ্চিত করুন
                         </label>
-                        <input
-                            type="password"
+                        <PasswordInput
                             name="confirmPassword"
                             placeholder="আবার লিখুন"
-                            minLength={8}
-                            required
-                            className="input input-bordered w-full h-11 rounded-xl bg-white border-gray-200 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-[#0c8a3e]"
                         />
                     </div>
 
