@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Product } from '@/type';
 import Link from 'next/link';
 import React, { Suspense } from 'react';
+import ProductLoading from './loading';
 
 const unitLabelMap: Record<string, string> = {
     kg: 'কেজি',
@@ -233,7 +234,7 @@ const SingleProductContent = async ({ params }: { params: Promise<{ singleProduc
 
 const SingleProductpage = ({ params }: { params: Promise<{ singleProduct: string }> }) => {
     return (
-        <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-12 text-center text-gray-500">Loading...</div>}>
+        <Suspense fallback={<ProductLoading />}>
             <SingleProductContent params={params} />
         </Suspense>
     );

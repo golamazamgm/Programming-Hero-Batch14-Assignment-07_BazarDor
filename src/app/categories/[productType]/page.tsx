@@ -2,6 +2,7 @@ import { Product } from '@/type';
 import React, { Suspense } from 'react';
 import CategoryProductList from '@/components/CategoryProductList';
 import { notFound } from 'next/navigation';
+import LoadingSection from '@/app/loading';
 
 interface BazarDorCategory {
     id: string;
@@ -68,7 +69,7 @@ const CategoryContent = async ({ params }: { params: Promise<{ productType: stri
 
 const ProductOneCategoryPage = ({ params }: { params: Promise<{ productType: string }> }) => {
     return (
-        <Suspense fallback={<div className="max-w-7xl mx-auto px-4 py-12 text-center text-gray-500">Loading...</div>}>
+        <Suspense fallback={<LoadingSection />}>
             <CategoryContent params={params} />
         </Suspense>
     );

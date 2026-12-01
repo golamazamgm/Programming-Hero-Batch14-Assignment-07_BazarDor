@@ -100,8 +100,40 @@ const Profilepage = () => {
 
     if (isPending) {
         return (
-            <div className="max-w-4xl mx-auto px-4 py-14 text-center text-sm text-gray-500">
-                প্রোফাইল লোড হচ্ছে...
+            <div
+                className="max-w-4xl mx-auto px-4 py-8 sm:py-10 space-y-5 animate-pulse"
+                role="status"
+                aria-live="polite"
+                aria-label="প্রোফাইল লোড হচ্ছে"
+            >
+                <div className="space-y-2">
+                    <div className="h-8 w-44 bg-gray-200/80 rounded-lg" />
+                    <div className="h-4 w-64 bg-gray-200/60 rounded" />
+                </div>
+
+                <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#eef5f0]" />
+                        <div className="space-y-2">
+                            <div className="h-6 w-36 bg-gray-200/80 rounded" />
+                            <div className="h-4 w-48 bg-gray-200/60 rounded" />
+                        </div>
+                    </div>
+                    <div className="h-10 w-28 bg-gray-200/70 rounded-xl" />
+                </div>
+
+                <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-2xs space-y-5">
+                    <div className="h-5 w-16 bg-gray-200/80 rounded" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-8">
+                        {Array.from({ length: 3 }).map((_, idx) => (
+                            <div key={idx} className="space-y-2">
+                                <div className="h-3 w-20 bg-gray-200/60 rounded" />
+                                <div className="h-5 w-40 bg-gray-200/80 rounded" />
+                            </div>
+                        ))}
+                    </div>
+                    <div className="h-11 w-full bg-emerald-200/60 rounded-xl mt-4" />
+                </div>
             </div>
         );
     }
