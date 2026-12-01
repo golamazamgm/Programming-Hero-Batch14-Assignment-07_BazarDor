@@ -34,6 +34,7 @@ const SignUpPage = () => {
             });
 
             if (error) {
+                console.log("Sign-up error:", error);
                 alert(`সাইন আপ ব্যর্থ হয়েছে: ${error.message || "আবার চেষ্টা করুন।"}`);
                 return;
             }

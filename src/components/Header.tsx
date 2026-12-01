@@ -5,6 +5,7 @@ import Catagories from './CatagoriesInHeader';
 import Marquee from './Marquee';
 import DateInHeader from './DateInHeader';
 import Link from 'next/link';
+import UserInfo from './UserInfo';
 interface BazarDorCategory {
     id: string;
     slug: string;
@@ -58,14 +59,7 @@ const Header = async () => {
                             <li></li>
                         </ul>
                     </div>
-                    <div className="navbar-end flex gap-1">
-                        <Link href="/sign-in">
-                            <button className="btn btn-warning rounded-2xl">Sign-in</button>
-                        </Link>
-                        <Link href="/sign-up">
-                            <button className="btn btn-success rounded-2xl">Sign-up</button>
-                        </Link>
-                    </div>
+                    <UserInfo />
                 </div>
 
                 {/* <div className="collapse-content lg:hidden z-1">
