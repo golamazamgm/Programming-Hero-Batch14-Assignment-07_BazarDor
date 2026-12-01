@@ -46,6 +46,14 @@ const UserInfo = () => {
         }
     };
 
+    if(session.ispending) {
+        return (
+            <div className="navbar-end flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gray-200 animate-pulse"></div>
+            </div>
+        );
+    }
+
     if (!user) {
         return (
             <div className="navbar-end flex items-center gap-3">

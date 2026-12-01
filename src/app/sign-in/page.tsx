@@ -1,9 +1,23 @@
 'use client';
-import React, { useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { authClient } from '@/lib/auth-client';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
+
+const AuthRequiredToast = () => {
+    const searchParams = useSearchParams();
+
+    useEffect(() => {
+        if (searchParams.get('authRequired') === '1') {
+            toast.error('এই পেজটি দেখতে আপনাকে লগইন করতে হবে। অনুগ্রহ করে লগইন করুন।', {
+                id: 'auth-required',
+            });
+        }
+    }, [searchParams]);
+
+    return null;
+};
 
 const SignInPage = () => {
     const router = useRouter();
@@ -62,6 +76,9 @@ const SignInPage = () => {
 
     return (
         <div className="max-w-md mx-auto px-4 py-10 sm:py-14">
+            <Suspense fallback={null}>
+                <AuthRequiredToast />
+            </Suspense>
             {/* Page Heading */}
             <div className="text-center">
                 <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">

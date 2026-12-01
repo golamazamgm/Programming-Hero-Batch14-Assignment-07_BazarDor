@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { Product } from '@/type';
 import Link from 'next/link';
 import React, { Suspense } from 'react';
@@ -17,15 +18,20 @@ const toBanglaNumber = (num: number | string) =>
 const formatPrice = (value: number) =>
     Number.isInteger(value) ? value.toString() : value.toFixed(2);
 
-const getSingleProduct = async (productId: string): Promise<Product> => {
+const getSingleProduct = async (productId: string): Promise<Product | null> => {
     'use cache';
     const res = await fetch(`https://api.api-store.workers.dev/api/bazardor/products/${productId}`);
+    if (!res.ok) return null;
     return res.json();
 };
 
 const SingleProductContent = async ({ params }: { params: Promise<{ singleProduct: string }> }) => {
     const { singleProduct } = await params;
     const product = await getSingleProduct(singleProduct);
+
+    if (!product || !product.id) {
+        notFound();
+    }
 
     const categoryName = product.categoryNameBn || product.category || '';
     const categorySlug = product.category || encodeURIComponent(categoryName);

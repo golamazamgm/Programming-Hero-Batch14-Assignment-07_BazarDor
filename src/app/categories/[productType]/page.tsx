@@ -1,6 +1,7 @@
 import { Product } from '@/type';
 import React, { Suspense } from 'react';
 import CategoryProductList from '@/components/CategoryProductList';
+import { notFound } from 'next/navigation';
 
 interface BazarDorCategory {
     id: string;
@@ -12,9 +13,10 @@ interface BazarDorCategory {
 const toBanglaNumber = (num: number | string) =>
     num.toString().replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
 
-const getProductType = async (productType: string): Promise<Product[]> => {
+const getProductType = async (productType: string): Promise<Product[] | null> => {
     'use cache';
     const res = await fetch(`https://api.api-store.workers.dev/api/bazardor/products?category=${productType}`);
+    if (!res.ok) return null;
     return res.json();
 };
 
@@ -33,6 +35,10 @@ const CategoryContent = async ({ params }: { params: Promise<{ productType: stri
         getProductType(productType),
         getCategoryInfo(productType),
     ]);
+
+    if(!products || !categoryInfo) {
+        notFound();
+    }
 
     const categoryName = categoryInfo?.nameBn || decodedCategory;
     const categoryIcon = categoryInfo?.icon || '🛒';

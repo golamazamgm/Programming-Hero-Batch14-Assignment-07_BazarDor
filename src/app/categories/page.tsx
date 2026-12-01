@@ -28,7 +28,7 @@ const Categorypage = async () => {
                     </p>
                 </div>
                 <span className="text-xs font-medium bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">
-                    মোট {categories.length}টি ক্যাটাগরি
+                    মোট {categories.length.toLocaleString('bn-BD')}টি ক্যাটাগরি
                 </span>
             </div>
 
