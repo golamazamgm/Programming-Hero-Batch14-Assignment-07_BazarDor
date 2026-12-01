@@ -20,7 +20,7 @@ const SignInPage = () => {
         const userData: SignInFormValues = Object.fromEntries(formData.entries());
         console.log('Sign-In Data:', userData);
 
-        const {data, error} = await authClient.signIn.email({
+        const { data, error } = await authClient.signIn.email({
             email: userData.email,
             password: userData.password,
         });
@@ -29,14 +29,15 @@ const SignInPage = () => {
             console.error('Sign-In Error:', error);
             alert('Sign-In failed. Please check your credentials.');
 
-            router.push("/"); 
-            router.refresh();
         }
         if (data) {
             console.log('Sign-In Successful:', data);
             alert('Sign-In successful!');
+
+            router.push("/");
+            router.refresh();
         }
-        
+
     }
 
 
@@ -142,7 +143,7 @@ const SignInPage = () => {
                 <p className="text-center text-xs sm:text-sm text-gray-600 mt-5">
                     অ্যাকাউন্ট নেই?{' '}
                     <Link
-                        href="/signup"
+                        href="/sign-up"
                         className="text-[#0c8a3e] font-medium hover:underline"
                     >
                         সাইন আপ করুন

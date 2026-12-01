@@ -1,0 +1,215 @@
+'use client';
+
+import { authClient } from '@/lib/auth-client';
+import React, { useState } from 'react';
+
+const banglaMonths = [
+    'জানুয়ারি',
+    'ফেব্রুয়ারি',
+    'মার্চ',
+    'এপ্রিল',
+    'মে',
+    'জুন',
+    'জুলাই',
+    'আগস্ট',
+    'সেপ্টেম্বর',
+    'অক্টোবর',
+    'নভেম্বর',
+    'ডিসেম্বর',
+];
+
+const toBanglaNumber = (num: number | string) =>
+    num.toString().replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+
+const formatBanglaDate = (dateInput: string | Date) => {
+    const date = new Date(dateInput);
+    if (Number.isNaN(date.getTime())) return String(dateInput);
+    const day = toBanglaNumber(date.getDate());
+    const month = banglaMonths[date.getMonth()];
+    const year = toBanglaNumber(date.getFullYear());
+    return `${day} ${month}, ${year}`;
+};
+
+const Profilepage = () => {
+    // Replace with your auth session user data (e.g., authClient.useSession())
+    const [user, setUser] = useState({
+        name: 'Golam Azam',
+        email: 'ajom@gmail.com',
+        image: '',
+        createdAt: '2026-11-29',
+    });
+
+    const [isEditing, setIsEditing] = useState(false);
+    const [nameInput, setNameInput] = useState(user.name);
+
+    const handleStartEdit = () => {
+        setNameInput(user.name);
+        setIsEditing(true);
+    };
+
+    const handleUpdate = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!nameInput.trim()) return;
+        setUser((prev) => ({ ...prev, name: nameInput.trim() }));
+        setIsEditing(false);
+    };
+
+
+    const handleSignOut = async () => {
+        const { data, error } = await authClient.signOut();
+    }
+
+    return (
+        <div className="max-w-4xl mx-auto px-4 py-8 sm:py-10">
+            {/* Page Heading */}
+            <div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+                    আমার প্রোফাইল
+                </h1>
+                <p className="text-xs sm:text-sm text-gray-500 mt-1">
+                    আপনার অ্যাকাউন্টের তথ্য এখানে দেখুন।
+                </p>
+            </div>
+
+            {/* Profile Summary Card */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-2xs mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex items-center gap-4">
+                    {/* Avatar / Fallback User Icon */}
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#eef5f0] flex items-center justify-center overflow-hidden shrink-0">
+                        {user.image ? (
+                            <img
+                                src={user.image}
+                                alt={user.name}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <svg
+                                className="w-8 h-8 sm:w-9 sm:h-9 text-[#0c8a3e]"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={1.8}
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"
+                                />
+                            </svg>
+                        )}
+                    </div>
+
+                    <div>
+                        <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                            {user.name}
+                        </h2>
+                        <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
+                            {user.email}
+                        </p>
+                    </div>
+                </div>
+
+                {/* Sign Out Button */}
+                <button
+                    type="button"
+                    onClick={() => {handleSignOut()}}
+                    className="btn btn-outline h-10 min-h-0 px-4 rounded-xl border-red-300 bg-white text-red-600 hover:bg-red-50 hover:border-red-400 font-medium text-xs sm:text-sm flex items-center gap-2 self-start sm:self-auto shadow-none"
+                >
+                    <svg
+                        className="w-4 h-4 shrink-0"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.8}
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9"
+                        />
+                    </svg>
+                    <span>সাইন আউট</span>
+                </button>
+            </div>
+
+            {/* Account Details / Edit Card */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 sm:p-7 shadow-2xs mt-5">
+                <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-5">
+                    তথ্য
+                </h3>
+
+                {!isEditing ? (
+                    <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-5 gap-x-8">
+                            <div>
+                                <p className="text-xs text-gray-400">নাম</p>
+                                <p className="text-sm sm:text-base font-bold text-gray-900 mt-1">
+                                    {user.name}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-xs text-gray-400">ইমেইল</p>
+                                <p className="text-sm sm:text-base font-bold text-gray-900 mt-1">
+                                    {user.email}
+                                </p>
+                            </div>
+
+                            <div>
+                                <p className="text-xs text-gray-400">যোগদানের তারিখ</p>
+                                <p className="text-sm sm:text-base font-bold text-gray-900 mt-1">
+                                    {formatBanglaDate(user.createdAt)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleStartEdit}
+                            className="btn w-full h-11 min-h-0 rounded-xl bg-[#0c8a3e] hover:bg-[#097233] border-none text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-none mt-7"
+                        >
+                            <svg
+                                className="w-4 h-4 shrink-0"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={1.8}
+                                viewBox="0 0 24 24"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"
+                                />
+                            </svg>
+                            <span>তথ্য আপডেট করুন</span>
+                        </button>
+                    </>
+                ) : (
+                    <form onSubmit={handleUpdate} className="space-y-4">
+                        <div>
+                            <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5">
+                                নাম
+                            </label>
+                            <input
+                                type="text"
+                                value={nameInput}
+                                onChange={(e) => setNameInput(e.target.value)}
+                                required
+                                className="input input-bordered w-full h-11 rounded-xl bg-white border-gray-200 text-sm text-gray-800 focus:outline-none focus:border-[#0c8a3e]"
+                            />
+                        </div>
+
+                        <button
+                            type="submit"
+                            className="btn w-full h-11 min-h-0 rounded-xl bg-[#0c8a3e] hover:bg-[#097233] border-none text-white font-semibold text-sm shadow-none"
+                        >
+                            আপডেট
+                        </button>
+                    </form>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default Profilepage;
