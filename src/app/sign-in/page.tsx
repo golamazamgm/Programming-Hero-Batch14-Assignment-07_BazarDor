@@ -39,6 +39,26 @@ const SignInPage = () => {
         }
     };
 
+    const handleGoogleSignIn = async () => {
+        try {
+            const { data, error } = await authClient.signIn.social({
+                provider: "google",
+            });
+            if (error) {
+                console.error("Google Sign-In Error:", error);
+                toast.error(`Google দিয়ে সাইন ইন ব্যর্থ হয়েছে: ${error.message || "আবার চেষ্টা করুন।"}`);
+                return;
+            }
+            if (data) {
+                toast.success("Google দিয়ে সাইন ইন সফল হয়েছে!");
+                router.push("/");
+                router.refresh();
+            }
+        } catch {
+            toast.error("Google দিয়ে সাইন ইন করার সময় একটি সমস্যা হয়েছে। আবার চেষ্টা করুন।");
+        }
+    }
+
 
     return (
         <div className="max-w-md mx-auto px-4 py-10 sm:py-14">
@@ -105,6 +125,7 @@ const SignInPage = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <button
                         type="button"
+                        onClick={handleGoogleSignIn}
                         className="btn btn-outline h-10 min-h-0 px-3 rounded-xl border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 text-gray-700 font-medium text-xs flex items-center justify-center gap-2 shadow-none"
                     >
                         <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
