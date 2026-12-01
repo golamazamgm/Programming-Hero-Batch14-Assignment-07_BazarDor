@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 
 const UserInfo = () => {
     const router = useRouter();
-    const { data: session } = authClient.useSession();
+    const { data: session, isPending } = authClient.useSession();
     const user = session?.user;
 
     const [open, setOpen] = useState(false);
@@ -46,10 +46,10 @@ const UserInfo = () => {
         }
     };
 
-    if(session.ispending) {
+    if (isPending) {
         return (
             <div className="navbar-end flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gray-200 animate-pulse"></div>
+                <div className="w-34 h-9 rounded-xl bg-gray-200 animate-pulse"></div>
             </div>
         );
     }
