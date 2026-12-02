@@ -16,9 +16,12 @@ const Hero = () => {
                         চাল, ডাল, তেল, সবজি, মাছ, মাংস, ডিম ও মসলার দাম — বাজারভিত্তিক বিস্তারিত, গড়, সর্বনিম্ন-সর্বাধিক এবং দামের পরিবর্তন এক জায়গায়।
                     </p>
                     <div className="pt-2">
-                        <button className="bg-[#0b8743] hover:bg-[#096e36] text-white text-sm font-semibold px-6 py-3 rounded-lg shadow-sm transition-colors cursor-pointer">
+                        <a
+                            href="#all-products"
+                            className="inline-block bg-[#0b8743] hover:bg-[#096e36] text-white text-sm font-semibold px-6 py-3 rounded-lg shadow-sm transition-colors cursor-pointer"
+                        >
                             সব পণ্য দেখুন
-                        </button>
+                        </a>
                     </div>
                 </div>
 

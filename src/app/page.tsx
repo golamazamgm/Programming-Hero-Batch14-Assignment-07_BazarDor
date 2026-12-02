@@ -62,7 +62,7 @@ export default async function Home() {
 
       {/* সব পণ্য Section */}
 
-      <div className="max-w-7xl mx-auto px-4 py-4 mb-2.5 md:mb-4 lg:mb-6">
+      <div id="all-products" className="max-w-7xl mx-auto px-4 py-4 mb-2.5 md:mb-4 lg:mb-6 scroll-mt-4">
         <h1 className="text-2xl font-bold">সব পণ্য</h1>
         <p className="text-sm text-gray-500">মোট {all_Products.length.toLocaleString('bn-BD')}টি পণ্য দেখানো হচ্ছে</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">

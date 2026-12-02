@@ -22,7 +22,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-theme="light"
-      className={`${noto_sans_bengali.variable}  h-full antialiased`}
+      className={`${noto_sans_bengali.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col">
         <Toaster position="top-center" />
